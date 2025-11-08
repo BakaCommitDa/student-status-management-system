@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model adminaccount {
+  id        String   @id
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+}
+
+model studentaccount {
+  id              String           @id
+  password        String
+  role            String           @default("student")
+  createdAt       DateTime         @default(now())
+  studentpersonal studentpersonal?
+}
+
+model studentpersonal {
+  id                    String                  @id
+  academicStatus        String
+  gpa                   Float
+  intellectualScore     Float
+  totalCredits          Int
+  retakeStatus          String
+  studentaccount        studentaccount          @relation(fields: [id], references: [id], map: "StudentPersonal_id_fkey")
+  studentselectedcourse studentselectedcourse[]
+}
+
+model studentselectedcourse {
+  id              Int             @id @default(autoincrement())
+  studentId       String
+  courseName      String
+  courseType      String
+  courseCategory  String
+  credits         Int
+  studentpersonal studentpersonal @relation(fields: [studentId], references: [id], map: "StudentSelectedCourse_studentId_fkey")
+
+  @@index([studentId], map: "StudentSelectedCourse_studentId_fkey")
+}
